@@ -31,8 +31,14 @@ services:
       mysql:
         condition: service_healthy
     volumes:
-      - ./git.environment-variables/storage/db/migration:/flyway/sql:ro
+      - type: bind
+        source: ./git.schema/storage/db/migration
+        target: /flyway/sql
+        read_only: true
+        bind:
+          create_host_path: false
     command:
+      - -locations=filesystem:/flyway/sql
       - -url=jdbc:mysql://mysql:3306/${MYSQL_DATABASE:-mfds_ledger}?allowPublicKeyRetrieval=true&useSSL=false
       - -user=${MYSQL_USER:-mfds}
       - -password=${MYSQL_PASSWORD:?MYSQL_PASSWORD is required}

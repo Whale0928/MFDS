@@ -9,7 +9,7 @@ import (
 
 func TestFlywayV11_MFDS신규스키마만추가한다(t *testing.T) {
 	path := filepath.Join(
-		"..", "..", "..", "git.environment-variables", "storage", "db", "migration",
+		"..", "..", "..", "git.schema", "storage", "db", "migration",
 		"V11__add_mfds_import_ledger_and_matching.sql",
 	)
 	contents, err := os.ReadFile(path)
@@ -48,7 +48,7 @@ func TestFlywayV11_MFDS신규스키마만추가한다(t *testing.T) {
 
 func TestFlywayV12_공식수입사와원장연결필드를추가한다(t *testing.T) {
 	path := filepath.Join(
-		"..", "..", "..", "git.environment-variables", "storage", "db", "migration",
+		"..", "..", "..", "git.schema", "storage", "db", "migration",
 		"V12__add_mfds_importers.sql",
 	)
 	contents, err := os.ReadFile(path)
@@ -94,7 +94,7 @@ func TestFlywayV12_공식수입사와원장연결필드를추가한다(t *testin
 
 func TestFlywayV13_폐기큐를RCNO연결근거로교체한다(t *testing.T) {
 	path := filepath.Join(
-		"..", "..", "..", "git.environment-variables", "storage", "db", "migration",
+		"..", "..", "..", "git.schema", "storage", "db", "migration",
 		"V13__replace_missing_importers_with_rcno_links.sql",
 	)
 	contents, err := os.ReadFile(path)
@@ -123,7 +123,7 @@ func TestFlywayV13_폐기큐를RCNO연결근거로교체한다(t *testing.T) {
 
 func TestFlywayV16_정제테이블에처리일자를추가하고기존데이터를동기화한다(t *testing.T) {
 	path := filepath.Join(
-		"..", "..", "..", "git.environment-variables", "storage", "db", "migration",
+		"..", "..", "..", "git.schema", "storage", "db", "migration",
 		"V16__add_mfds_declaration_processed_date.sql",
 	)
 	contents, err := os.ReadFile(path)
