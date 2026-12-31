@@ -9,7 +9,8 @@ tasks:
   setup:
     desc: 비공개 실행 자산 submodule을 준비합니다
     cmds:
-      - git submodule update --init --recursive
+      - git submodule update --init --recursive --checkout
+      - task: schema:check
       - task: env:local
     status:
       - test -f .env.local
@@ -17,6 +18,25 @@ tasks:
       - test -f data/config.yaml
       - test -f git.secrets/project/mfds/db/schema.sql
       - test -f git.secrets/project/mfds/db/query.sql
+      - task --silent schema:check
+
+  schema:check:
+    desc: Git에 고정된 Flyway migration 입력을 확인합니다
+    silent: true
+    preconditions:
+      - sh: |
+          schema_commit="$(git rev-parse --verify :git.schema 2>/dev/null)" &&
+          test -e git.schema/.git &&
+          test "$(git -C git.schema rev-parse --verify HEAD)" = "$schema_commit"
+        msg: git.schema를 저장소에 기록된 커밋으로 checkout해야 합니다. git submodule update --init --checkout -- git.schema를 실행하세요.
+      - sh: test -d git.schema/storage/db/migration
+        msg: git.schema에 storage/db/migration 디렉터리가 없습니다.
+      - sh: |
+          migration_status="$(git -C git.schema status --porcelain=v1 --untracked-files=all --ignored -- storage/db/migration)" &&
+          test -z "$migration_status"
+        msg: git.schema의 migration 경로에 로컬 변경 또는 추가 파일이 있습니다.
+    cmds:
+      - 'true'
 
   env:local:
     desc: SOPS 환경 변수를 로컬 실행 파일로 복호화합니다
@@ -81,8 +101,9 @@ tasks:
 
   migrate:
     desc: BottleNote Flyway migration을 로컬 MySQL에 적용합니다
-    deps: [compose:up]
     cmds:
+      - task: schema:check
+      - task: compose:up
       - docker compose --env-file .env.local --profile tools run --rm flyway
 
   sqlc:
@@ -102,8 +123,9 @@ tasks:
 
   db:reset:
     desc: 로컬 mfds_ledger 데이터베이스를 재생성하고 migration을 적용합니다
-    deps: [compose:up]
     cmds:
+      - task: schema:check
+      - task: compose:up
       - |
         docker compose exec -T mysql sh -c 'mysql -uroot -p"$MYSQL_ROOT_PASSWORD" -e "
           DROP DATABASE IF EXISTS mfds_ledger;

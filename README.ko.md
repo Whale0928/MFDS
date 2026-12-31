@@ -29,7 +29,7 @@ mfds_jobs → mfds_tasks → mfds_fetches → mfds_items → mfds_declarations
 - Task 3.17 이상
 - Docker 28 이상과 Compose v2
 - SOPS 3.11 이상과 등록된 age 키
-- 비공개 서브모듈 2개에 대한 접근 권한
+- 비공개 서브모듈 `git.environment-variables`, `git.secrets`, `git.schema` 접근 권한
 
 ## 실행
 
@@ -113,9 +113,16 @@ MYSQL_ROOT_PASSWORD  MYSQL_DATABASE  MYSQL_USER  MYSQL_PASSWORD  MYSQL_DSN
 ```
 
 OS 환경 변수가 `task setup`이 생성하는 추적 제외 `.env.local`보다 우선합니다.
-Flyway migration은 `git.environment-variables/storage/db/migration`에서
-관리합니다. MFDS 전용 sqlc 입력 스키마·쿼리와 생성 코드는 `git.secrets`에서
-관리합니다.
+Flyway는 `git.schema/storage/db/migration`에서 V1–V21 전체를 읽습니다.
+`task setup`은 MFDS 저장소에 기록된 커밋을 checkout합니다. `task migrate`는
+checkout 상태를 확인하고 마이그레이션 디렉터리를 읽기 전용으로 마운트합니다.
+MFDS 커밋을 바꾼 뒤에는 `git submodule update --init --checkout -- git.schema`로
+스키마 서브모듈을 갱신합니다. MFDS 전용 sqlc 입력 스키마, 쿼리와 생성 코드는
+`git.secrets`에서 관리합니다.
+
+이관 중에는 새 공용 마이그레이션 작성을 멈춥니다. 이관이 끝나면
+`bottle-note/schema`의 `main`을 기준으로 `storage/db/migration`에만 새 공용 SQL을
+작성합니다. 최신 지침은 그 저장소의 기본 브랜치에서 확인합니다.
 
 V12는 과거 수입사 seed를 도입한 이력이고, V13은 폐기된 미매칭 관리 큐를 제거한 뒤
 `mfds_importer_rcno_links`로 공식 확인 근거를 분리합니다. 이미 적용된 V12의 checksum은

@@ -29,7 +29,7 @@ match. Repeated observations remain in the ledger for later normalization.
 - Task 3.17+
 - Docker 28+ with Compose v2
 - SOPS 3.11+ and an authorized age key
-- Access to both private submodules
+- Access to the private `git.environment-variables`, `git.secrets`, and `git.schema` submodules
 
 ## Run
 
@@ -118,9 +118,16 @@ MYSQL_ROOT_PASSWORD  MYSQL_DATABASE  MYSQL_USER  MYSQL_PASSWORD  MYSQL_DSN
 ```
 
 OS environment values take precedence over the ignored `.env.local` generated
-by `task setup`. Flyway migrations live in
-`git.environment-variables/storage/db/migration`. MFDS-only sqlc schema, queries,
-and generated code live in `git.secrets`.
+by `task setup`. Flyway reads the complete V1–V21 migration directory at
+`git.schema/storage/db/migration`. `task setup` checks out the commit recorded
+by MFDS. `task migrate` checks the checkout and mounts the directory read-only.
+After switching MFDS commits, run `git submodule update --init --checkout -- git.schema`
+to refresh the checkout. MFDS-only sqlc schema, queries, and generated code live
+in `git.secrets`.
+
+Pause new shared migrations during the cutover. After the cutover, base new
+shared migrations on `bottle-note/schema`'s `main` and add them only under
+`storage/db/migration`. Follow the guidance on that repository's default branch.
 
 V12 is the historical migration that introduced the importer seed. V13 removes
 the retired unmatched-importer queue and records official evidence in
